@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}AI Analysis{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-title">🤖 AI Analysis Engine</div>
+  <div class="breadcrumb">Dashboard › <span>AI Analysis</span></div>
+</div>
+
+<!-- AI Actions bar -->
+<div style="display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+  <button id="btnRunAnalysis"
+          style="padding:0.6rem 1.25rem;background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(0,200,255,0.1));
+                 border:1px solid rgba(168,85,247,0.35);border-radius:10px;color:var(--neon-purple);
+                 font-size:0.84rem;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;">
+    ⚡ Run Analysis
+  </button>
+  <button id="btnGenerateReport"
+          style="padding:0.6rem 1.25rem;background:rgba(0,200,255,0.06);border:1px solid var(--border-subtle);
+                 border-radius:10px;color:var(--neon-blue);font-size:0.84rem;font-weight:700;
+                 cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;">
+    📄 Generate Full Report
+  </button>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;
+              padding:0.5rem 0.9rem;background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.15);
+              border-radius:8px;font-size:0.75rem;color:var(--neon-green);">
+    <span style="width:7px;height:7px;border-radius:50%;background:var(--neon-green);
+                 box-shadow:0 0 8px var(--neon-green);animation:statusPulse 2s infinite;"></span>
+    InvestiAI Engine Active · Model v1.0
+  </div>
+</div>
+
+<div class="two-col">
+
+  <!-- Analysis panel -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+    <!-- Case context -->
+    <div class="glass-card p-md">
+      <div class="section-header">
+        <div class="section-title">📋 Case Context</div>
+      </div>
+      {% if featured %}
+      <div class="case-detail-grid" style="gap:0.6rem;">
+        <div class="case-detail-item">
+          <label>Case ID</label>
+          <span class="text-blue">{{ featured.case_id }}</span>
+        </div>
+        <div class="case-detail-item">
+          <label>Crime Type</label>
+          <span>{{ featured.crime_type }}</span>
+        </div>
+        <div class="case-detail-item">
+          <label>Status</label>
+          <span>{{ featured.status }}</span>
+        </div>
+        <div class="case-detail-item">
+          <label>Location</label>
+          <span>{{ featured.location }}</span>
+        </div>
+      </div>
+      <div style="margin-top:0.85rem;padding:0.75rem;background:rgba(0,200,255,0.04);
+                  border:1px solid var(--border-subtle);border-radius:8px;
+                  font-size:0.78rem;color:var(--text-secondary);line-height:1.6;">
+        {{ featured.description or 'No description provided.' }}
+      </div>
+      {% else %}
+      <p style="color:var(--text-muted);font-size:0.82rem;">No active case selected.</p>
+      {% endif %}
+    </div>
+
+    <!-- Analysis results -->
+    <div class="glass-card p-md">
+      <div class="section-header">
+        <div class="section-title">🔬 Analysis Results</div>
+      </div>
+      <div id="analysisResults">
+        {% if ai_reports %}
+          {% set latest = ai_reports[0] %}
+          {% if latest.report_type == 'AI Analysis' %}
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">
+              Last run: {{ latest.generated_at[:16] if latest.generated_at else '' }} by {{ latest.officer_name or 'System' }}
+            </p>
+            <div class="ai-insight">
+              <div class="ai-insight-header">
+                <span class="ai-insight-icon">📋</span>
+                <span class="ai-insight-title">Previous Analysis Available</span>
+              </div>
+              <div class="ai-insight-body" style="font-size:0.76rem;white-space:pre-wrap;">
+                {{ latest.content[:500] }}{% if latest.content|length > 500 %}…{% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% else %}
+        <div style="text-align:center;padding:2rem;color:var(--text-muted);">
+          <div style="font-size:2.5rem;margin-bottom:0.75rem;">🤖</div>
+          <p style="font-size:0.84rem;margin-bottom:0.5rem;">No analysis yet for this case.</p>
+          <p style="font-size:0.75rem;">Click <strong style="color:var(--neon-purple);">Run Analysis</strong> to generate AI insights.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Report output -->
+    <div class="glass-card p-md" id="reportOutput" style="display:none;">
+    </div>
+
+    <!-- Previous AI reports -->
+    {% if ai_reports %}
+    <div class="glass-card p-md">
+      <div class="section-header">
+        <div class="section-title">📁 Report History</div>
+      </div>
+      {% for report in ai_reports %}
+      <div style="display:flex;align-items:center;justify-content:space-between;
+                  padding:0.6rem 0.75rem;background:rgba(0,200,255,0.03);
+                  border:1px solid var(--border-subtle);border-radius:8px;margin-bottom:0.5rem;">
+        <div>
+          <div style="font-size:0.82rem;font-weight:600;color:var(--text-primary);">{{ report.report_type }}</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">
+            {{ report.generated_at[:16] if report.generated_at else '—' }} · {{ report.officer_name or 'System' }}
+          </div>
+        </div>
+        <span class="audit-action-badge action-ai">{{ report.model_version }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- AI Copilot -->
+  <div class="glass-card" style="overflow:hidden;display:flex;flex-direction:column;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border-subtle);">
+      <div class="section-title">🤖 AI Investigation Copilot</div>
+      <p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.3rem;">
+        Ask anything about the case — entities, suspects, patterns, recommendations.
+      </p>
+    </div>
+
+    <div class="copilot-quick-btns">
+      <button class="quick-btn" data-prompt="Extract all phone numbers, emails, and bank accounts from this case">🔍 Extract Entities</button>
+      <button class="quick-btn" data-prompt="What are the most critical pieces of missing evidence?">⚠ Missing Evidence</button>
+      <button class="quick-btn" data-prompt="Analyze the suspect's modus operandi and suggest next investigative steps">🎯 Suspect Analysis</button>
+      <button class="quick-btn" data-prompt="Compare this case pattern with typical cyber fraud patterns in India">📊 Pattern Analysis</button>
+      <button class="quick-btn" data-prompt="Generate a court-ready summary of this investigation">⚖ Court Summary</button>
+    </div>
+
+    <div class="copilot-container" style="height:500px;">
+      <div class="copilot-messages" id="copilotMessages">
+        <div class="chat-msg ai">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-bubble">
+            InvestiAI Analysis Engine ready. I have full context for case
+            <strong>{{ featured.case_id if featured else 'FIR-2025-1024' }}</strong>.
+            I can extract entities, analyze patterns, identify missing evidence,
+            and generate court-ready reports. How can I assist?
+          </div>
+        </div>
+      </div>
+      <form id="copilotForm" class="copilot-input-area">
+        <textarea class="copilot-input" id="copilotInput" rows="1"
+                  placeholder="Ask about entities, suspects, patterns, or request a report…"></textarea>
+        <button type="submit" class="copilot-send-btn">▶</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

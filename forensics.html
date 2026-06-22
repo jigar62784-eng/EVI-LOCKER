@@ -1,0 +1,884 @@
+{% extends "base.html" %}
+{% block title %}Digital Forensics Lab{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/forensics.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="fl-page" id="flPageData"
+     data-case-db-id="{{ featured.id if featured else '' }}"
+     data-officer-name="{{ current_user.full_name if current_user else 'Insp. Arjun Singh' }}">
+
+<!-- ── Hero Banner ───────────────────────────────────────────── -->
+<div class="fl-hero">
+  <div class="fl-hero-inner">
+    <div>
+      <a href="{{ url_for('dashboard') }}" class="fl-back-btn" style="margin-bottom:0.75rem;display:inline-flex;">
+        ← Back to Dashboard
+      </a>
+      <div class="fl-hero-title">🔬 Digital Forensics Lab</div>
+      <div class="fl-hero-sub">AI-Powered Digital Evidence Analysis &amp; Verification Center</div>
+    </div>
+    <div class="fl-hero-badges">
+      <span class="fl-badge live"><span class="fl-badge-dot"></span> System Live</span>
+      <span class="fl-badge ai"><span class="fl-badge-dot"></span> AI Engine Active</span>
+      <span class="fl-badge sec"><span class="fl-badge-dot"></span> SecureChain v2</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Overview Stats ─────────────────────────────────────────── -->
+<div style="padding:0 1.5rem;margin-bottom:1.25rem;">
+  <div class="fl-grid-4">
+    <div class="fl-stat cyan">
+      <div class="fl-stat-top"><div class="fl-stat-icon">🗂</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="24">0</div>
+      <div class="fl-stat-label">Evidence Items</div>
+    </div>
+    <div class="fl-stat green">
+      <div class="fl-stat-top"><div class="fl-stat-icon">✅</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="19">0</div>
+      <div class="fl-stat-label">Verified</div>
+    </div>
+    <div class="fl-stat purple">
+      <div class="fl-stat-top"><div class="fl-stat-icon">🔍</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="147">0</div>
+      <div class="fl-stat-label">Entities Extracted</div>
+    </div>
+    <div class="fl-stat red">
+      <div class="fl-stat-top"><div class="fl-stat-icon">⚠</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="3">0</div>
+      <div class="fl-stat-label">Flagged Items</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Tab Navigation ─────────────────────────────────────────── -->
+<div class="fl-tabs">
+  <button class="fl-tab active" data-tab="intake">📥 Evidence Intake</button>
+  <button class="fl-tab" data-tab="metadata">🔎 Metadata</button>
+  <button class="fl-tab" data-tab="integrity">⛓ Integrity</button>
+  <button class="fl-tab" data-tab="comms">💬 Comm Intel</button>
+  <button class="fl-tab" data-tab="entities">🧠 Entities</button>
+  <button class="fl-tab" data-tab="timeline">📅 Timeline</button>
+  <button class="fl-tab" data-tab="image">🖼 Image</button>
+  <button class="fl-tab" data-tab="video">🎥 Video</button>
+  <button class="fl-tab" data-tab="audio">🎵 Audio</button>
+  <button class="fl-tab" data-tab="device">📱 Device</button>
+  <button class="fl-tab" data-tab="keywords">🔑 Keywords</button>
+  <button class="fl-tab" data-tab="graph">🕸 Graph</button>
+  <button class="fl-tab" data-tab="links">🔗 Linked</button>
+  <button class="fl-tab" data-tab="risk">⚡ Risk</button>
+  <button class="fl-tab" data-tab="report">📄 Report</button>
+</div>
+
+<div class="fl-content">
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 1: EVIDENCE INTAKE
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel active" id="fl-intake">
+  <div class="fl-grid-2" style="margin-bottom:1.25rem;">
+
+    <!-- Upload zone -->
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📤 Upload Evidence</div></div>
+      <div class="fl-card-body">
+        <div class="fl-upload-zone" id="flUploadZone">
+          <span class="fl-upload-icon">🔬</span>
+          <div class="fl-upload-title">Drop Evidence Files Here</div>
+          <div class="fl-upload-sub">or click to browse — all formats accepted</div>
+          <div class="fl-upload-types">
+            <span class="fl-type-chip">Images</span><span class="fl-type-chip">Videos</span>
+            <span class="fl-type-chip">PDFs</span><span class="fl-type-chip">Audio</span>
+            <span class="fl-type-chip">ZIP</span><span class="fl-type-chip">Chat Exports</span>
+          </div>
+          <button class="fl-upload-btn">📁 Select Files</button>
+        </div>
+        <input type="file" id="flFileInput" multiple style="display:none;" accept="*/*">
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">⚡ Quick Actions</div></div>
+      <div class="fl-card-body">
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <button id="flAnalyzeBtn" class="fl-btn solid" style="justify-content:center;padding:0.75rem;">⚡ Run Full AI Analysis</button>
+          <button onclick="switchTab('integrity')" class="fl-btn cyan" style="justify-content:center;padding:0.75rem;">⛓ Verify All Evidence</button>
+          <button onclick="switchTab('entities')" class="fl-btn primary" style="justify-content:center;padding:0.75rem;">🧠 Extract All Entities</button>
+          <button onclick="switchTab('report')" class="fl-btn green" style="justify-content:center;padding:0.75rem;">📄 Generate Report</button>
+        </div>
+        <div id="flAnalysisOut" style="margin-top:1rem;"></div>
+
+        <!-- Case info -->
+        <div style="margin-top:1.25rem;padding:0.85rem;background:rgba(0,200,255,0.04);
+                    border:1px solid var(--fl-border);border-radius:10px;">
+          <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.5rem;">Active Case</div>
+          <div style="font-size:1rem;font-weight:800;color:var(--fl-cyan);">{{ featured.case_id if featured else 'FIR-2025-1024' }}</div>
+          <div style="font-size:0.76rem;color:#8ba8c8;margin-top:0.2rem;">{{ featured.crime_type if featured else 'Cyber Fraud & Financial Theft' }}</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Evidence Registry Table -->
+  <div class="fl-card">
+    <div class="fl-card-header">
+      <div class="fl-card-title">📋 Evidence Registry</div>
+      <span style="font-size:0.72rem;color:var(--fl-muted);">Case: {{ featured.case_id if featured else 'FIR-2025-1024' }}</span>
+    </div>
+    <div class="fl-card-body" style="padding:0;">
+      <div class="fl-table-wrap">
+        <table class="fl-table">
+          <thead>
+            <tr>
+              <th>Evidence ID</th><th>Case ID</th><th>Date</th>
+              <th>Uploaded By</th><th>Type</th><th>Filename</th>
+              <th>Size</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="flEvidenceTbody">
+            <!-- Demo rows -->
+            {% set demo_ev = [
+              ('EV-FL-A1B2C3','FIR-2025-1024','19 May 2025','Insp. A. Singh','🖼 Image','screenshot_001.png','1.2 MB','verified'),
+              ('EV-FL-D4E5F6','FIR-2025-1024','19 May 2025','Insp. A. Singh','📄 Document','bank_statement.pdf','284 KB','verified'),
+              ('EV-FL-G7H8I9','FIR-2025-1024','20 May 2025','SI Meera Nair','🎥 Video','cctv_entrance.mp4','1.1 GB','verified'),
+              ('EV-FL-J0K1L2','FIR-2025-1024','20 May 2025','Insp. A. Singh','🎵 Audio','call_recording.m4a','8.3 MB','verified'),
+              ('EV-FL-M3N4O5','FIR-2025-1024','20 May 2025','SI Meera Nair','💬 Chat','whatsapp_export.txt','342 KB','analyzing'),
+              ('EV-FL-P6Q7R8','FIR-2025-1024','21 May 2025','Insp. A. Singh','📦 Archive','device_backup.zip','2.8 GB','pending'),
+              ('EV-FL-S9T0U1','FIR-2025-1024','21 May 2025','SI Meera Nair','📄 Document','suspect_id_scan.pdf','156 KB','flagged'),
+            ] %}
+            {% for eid, cid, date, officer, etype, fname, size, status in demo_ev %}
+            <tr>
+              <td class="mono" style="font-size:0.7rem;color:var(--fl-cyan);">{{ eid }}</td>
+              <td>{{ cid }}</td>
+              <td>{{ date }}</td>
+              <td>{{ officer }}</td>
+              <td>{{ etype }}</td>
+              <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ fname }}</td>
+              <td>{{ size }}</td>
+              <td><span class="fl-status-chip {{ status }}">
+                {% if status=='verified' %}✓ Verified
+                {% elif status=='flagged' %}⚠ Flagged
+                {% elif status=='analyzing' %}⟳ Analyzing
+                {% else %}⏳ Pending{% endif %}
+              </span></td>
+              <td>
+                <button onclick="analyzeEvidence('{{ eid }}','{{ etype|replace('🖼 ','') |replace('📄 ','')|replace('🎥 ','')|replace('🎵 ','')|replace('💬 ','')|replace('📦 ','') }}')"
+                        class="fl-btn cyan" style="padding:0.28rem 0.6rem;font-size:0.68rem;">Analyze</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 2: METADATA ANALYZER
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-metadata">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header">
+        <div class="fl-card-title">🔎 Select Evidence Type</div>
+      </div>
+      <div class="fl-card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem;">
+          {% for t in ['Image', 'Video', 'Audio', 'Document'] %}
+          <button onclick="showMetadataForType('{{ t }}')" class="fl-btn cyan" style="padding:0.45rem 0.9rem;font-size:0.78rem;">
+            {% if t=='Image' %}🖼{% elif t=='Video' %}🎥{% elif t=='Audio' %}🎵{% else %}📄{% endif %} {{ t }}
+          </button>
+          {% endfor %}
+        </div>
+        <div id="flMetaResults">
+          <div style="text-align:center;padding:2rem;color:var(--fl-muted);">
+            <div style="font-size:2.5rem;margin-bottom:0.75rem;">🔎</div>
+            <p style="font-size:0.82rem;">Select an evidence type above to extract metadata.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Metadata Summary</div></div>
+      <div class="fl-card-body">
+        <div class="fl-grid-2" style="margin-bottom:1rem;">
+          <div class="fl-stat cyan" style="padding:0.85rem;">
+            <div class="fl-stat-top"><div class="fl-stat-icon">🏷</div><div class="fl-stat-glow"></div></div>
+            <div class="fl-stat-num" data-target="18">0</div>
+            <div class="fl-stat-label">Fields Extracted</div>
+          </div>
+          <div class="fl-stat green" style="padding:0.85rem;">
+            <div class="fl-stat-top"><div class="fl-stat-icon">📍</div><div class="fl-stat-glow"></div></div>
+            <div class="fl-stat-num" data-target="3">0</div>
+            <div class="fl-stat-label">GPS Locations</div>
+          </div>
+        </div>
+        <!-- Notable findings -->
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.6rem;">Notable Findings</div>
+        {% for icon, title, desc, cls in [
+          ('📍', 'GPS Coordinates Detected', '26.8467°N, 80.9462°E — Lucknow city center', 'cyan'),
+          ('📅', 'Timestamp Inconsistency', 'File modified 3 days after creation date', 'gold'),
+          ('📷', 'Device Identified', 'Xiaomi Redmi Note 12 — IMEI pattern matched', 'purple'),
+          ('⚠', 'Possible EXIF Edit', 'Software metadata shows PhotoShop CS6', 'red'),
+        ] %}
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;padding:0.6rem 0.75rem;
+                    background:rgba(0,200,255,0.03);border:1px solid var(--fl-border);border-radius:8px;margin-bottom:0.5rem;">
+          <span style="font-size:1.1rem;flex-shrink:0;">{{ icon }}</span>
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--fl-text);">{{ title }}</div>
+            <div style="font-size:0.72rem;color:#6b8aad;margin-top:0.1rem;">{{ desc }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 3: INTEGRITY VERIFICATION
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-integrity">
+  <div class="fl-grid-2" style="margin-bottom:1.25rem;">
+    <div class="fl-stat green">
+      <div class="fl-stat-top"><div class="fl-stat-icon">✅</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="21">0</div><div class="fl-stat-label">Verified Intact</div>
+    </div>
+    <div class="fl-stat red">
+      <div class="fl-stat-top"><div class="fl-stat-icon">⚠</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="1">0</div><div class="fl-stat-label">Tamper Alerts</div>
+    </div>
+  </div>
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">⛓ SHA-256 Chain of Custody</div></div>
+      <div class="fl-card-body">
+        {% set chains = [
+          ('bank_statement.pdf', 'a3f7c8d19e4b2a56f0c1d8e7b3a4c9f2d5e8b1a3c6d9e2f5b8a1c4d7e0f3b6a3f7', True),
+          ('screenshot_001.png', 'b2e6d9c3a7f1b4e8d2c5a9f3b7e1d4c8a2f6b9e3c7a1f5b8e2c6d0a4f7b1e5c9d2', True),
+          ('cctv_entrance.mp4',  'c4a8f2b5e9d3c7a1f4b8e2c6d0a5f9b3e7c1a4f8b2e6d9c3a7f0b4e8d2c5a9f3b7', True),
+          ('suspect_id_scan.pdf','MISMATCH — expected d5b9e3c7a2f6b0e4c8a3f7b1e5d9c4a8f2 got 000000000000000000000000000000000', False),
+        ] %}
+        {% for fname, hash_val, ok in chains %}
+        <div class="fl-hash-block" style="border-color:{{ 'rgba(0,255,136,0.14)' if ok else 'rgba(255,68,102,0.18)' }};background:{{ 'rgba(0,255,136,0.04)' if ok else 'rgba(255,68,102,0.05)' }};">
+          <div class="fl-hash-label">{{ fname }}</div>
+          <div class="fl-hash-value" style="color:{{ 'var(--fl-green)' if ok else 'var(--fl-red)' }};">{{ hash_val }}</div>
+          {% if ok %}
+          <div class="fl-verify-ok">✅ Chain Intact — Tamper Status: CLEAN</div>
+          {% else %}
+          <div class="fl-verify-bad">⚠ HASH MISMATCH DETECTED — Evidence may be tampered</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Integrity Dashboard</div></div>
+      <div class="fl-card-body">
+        {% for label, pct, cls in [('Images', 100, 'green'), ('Documents', 83, 'gold'), ('Videos', 100, 'green'), ('Audio', 100, 'green'), ('Archives', 67, 'red')] %}
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#8ba8c8;margin-bottom:0.35rem;">
+            <span>{{ label }}</span><span style="color:{{ 'var(--fl-green)' if pct==100 else ('var(--fl-gold)' if pct>=75 else 'var(--fl-red)') }};">{{ pct }}%</span>
+          </div>
+          <div class="fl-progress-track">
+            <div class="fl-progress-fill {{ cls }} {% if pct==100 %}green{% elif pct>=75 %}gold{% else %}red{% endif %}" data-width="{{ pct }}%" style="width:0;"></div>
+          </div>
+        </div>
+        {% endfor %}
+        <div style="padding:0.85rem;background:rgba(255,68,102,0.06);border:1px solid rgba(255,68,102,0.18);border-radius:9px;margin-top:1rem;">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--fl-red);margin-bottom:0.35rem;">⚠ ALERT: suspect_id_scan.pdf</div>
+          <div style="font-size:0.75rem;color:#8ba8c8;line-height:1.5;">Hash verification failed. File may have been modified after submission. Immediate review required.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 4: COMMUNICATION INTELLIGENCE
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-comms">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">💬 Extracted Communications</div></div>
+      <div class="fl-card-body">
+        {% set comms = [
+          ('📱', 'Phone Numbers', ['+91-9876543210', '+91-8765432109', '+91-7654321098']),
+          ('📧', 'Email Addresses', ['suspect.alpha@protonmail.com', 'fraud.ops@tempmail.io', 'anon2025@guerrillamail.com']),
+          ('🏦', 'Bank Accounts', ['HDFC 45210099887766', 'SBI 12345678901234', 'ICICI 98765432100123']),
+          ('💳', 'UPI IDs', ['fraud@ybl', 'suspicious@ibl', 'anon2025@paytm']),
+          ('🌐', 'URLs', ['http://fake-bank-login.xyz/hdfc', 'https://phish-otp.net/verify', 'bit.ly/3xR9mK']),
+          ('📍', 'Addresses', ['12 Civil Lines, Lucknow, UP', 'Plot 45 Gomti Nagar, Lucknow', '7/B Hazratganj Market']),
+        ] %}
+        {% for icon, title, items in comms %}
+        <div class="fl-intel-group">
+          <div class="fl-intel-group-title">{{ icon }} {{ title }} <span style="background:rgba(0,200,255,0.1);color:var(--fl-cyan);padding:1px 6px;border-radius:10px;font-size:0.6rem;">{{ items|length }}</span></div>
+          <div class="fl-intel-items">
+            {% for item in items %}
+            <div class="fl-intel-item">
+              <span style="font-size:0.85rem;">{{ icon }}</span>
+              {{ item }}
+              <span class="fl-intel-copy" data-copy="{{ item }}">📋</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Communication Stats</div></div>
+      <div class="fl-card-body">
+        <div class="fl-grid-2" style="margin-bottom:1.25rem;">
+          {% for n, l, c in [(3,'Phones','cyan'),(3,'Emails','purple'),(3,'Bank A/C','gold'),(3,'UPI IDs','pink')] %}
+          <div class="fl-stat {{ c }}" style="padding:0.85rem;">
+            <div class="fl-stat-top"><div class="fl-stat-icon">🔍</div><div class="fl-stat-glow"></div></div>
+            <div class="fl-stat-num" data-target="{{ n }}">0</div>
+            <div class="fl-stat-label">{{ l }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <!-- Risk flags -->
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.6rem;">Risk Flags</div>
+        {% for flag, risk in [('Burner phone detected (+91-7654321098)', 'critical'), ('Phishing URL identified', 'critical'), ('Disposable email provider used', 'high'), ('Multiple UPI IDs from same device', 'high'), ('Offshore bank account pattern', 'medium')] %}
+        <div class="fl-keyword {{ risk }}" style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.4rem;border-radius:8px;padding:0.5rem 0.75rem;font-size:0.75rem;text-transform:none;letter-spacing:0;">
+          {{ '🔴' if risk=='critical' else '🟡' if risk=='high' else '🟠' }} {{ flag }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 5: ENTITY EXTRACTION
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-entities">
+  <div class="fl-grid-4" style="margin-bottom:1.25rem;">
+    {% for num, label, icon, cls in [(3,'Persons','👤','cyan'),(6,'Phones','📱','purple'),(3,'Emails','📧','green'),(2,'Vehicles','🚗','gold'),(4,'Locations','📍','red'),(2,'Organizations','🏢','pink'),(3,'Devices','💻','cyan'),(7,'URLs','🌐','purple')] %}
+    <div class="fl-stat {{ cls }}" style="padding:0.85rem;">
+      <div class="fl-stat-top"><div class="fl-stat-icon">{{ icon }}</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="{{ num }}">0</div>
+      <div class="fl-stat-label">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🧠 Detected Entities</div></div>
+      <div class="fl-card-body">
+        <div class="fl-entity-grid">
+          {% set entities = [
+            ('👤','Person','Rajesh Kumar Sharma'),('👤','Person','Anil Dubey'),
+            ('📱','Phone','+91-9876543210'),('📱','Phone','+91-8765432109'),('📱','Phone','+91-7654321098'),
+            ('📧','Email','suspect.alpha@protonmail.com'),('📧','Email','fraud.ops@tempmail.io'),
+            ('🚗','Vehicle','UP-32-BX-1024'),('🚗','Vehicle','DL-01-AB-5678'),
+            ('📍','Location','Lucknow, UP'),('📍','Location','Delhi NCR'),
+            ('🏢','Org','FakeBank Ltd.'),('🏢','Org','PhishCorp Services'),
+            ('💻','Device','Xiaomi Redmi Note 12'),('💻','Device','Samsung Galaxy S23'),
+          ] %}
+          {% for icon, etype, val in entities %}
+          <div class="fl-entity-card">
+            <span class="fl-entity-icon">{{ icon }}</span>
+            <div class="fl-entity-type">{{ etype }}</div>
+            <div class="fl-entity-value">{{ val }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🔗 Entity Relationships</div></div>
+      <div class="fl-card-body">
+        {% for rel in [
+          ('Rajesh Kumar Sharma', 'owns', 'HDFC A/C 45210099887766', 'red'),
+          ('Rajesh Kumar Sharma', 'uses', '+91-9876543210', 'cyan'),
+          ('+91-9876543210', 'linked to', 'UP-32-BX-1024', 'purple'),
+          ('Anil Dubey', 'uses', 'fraud.ops@tempmail.io', 'gold'),
+          ('Anil Dubey', 'located at', 'Delhi NCR', 'green'),
+          ('FakeBank Ltd.', 'registered at', 'Plot 45 Gomti Nagar', 'pink'),
+        ] %}
+        <div style="display:flex;align-items:center;gap:0.5rem;padding:0.55rem 0.75rem;
+                    background:rgba(0,200,255,0.03);border:1px solid var(--fl-border);
+                    border-radius:8px;margin-bottom:0.4rem;font-size:0.76rem;">
+          <span style="color:var(--fl-text);font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ rel[0] }}</span>
+          <span style="color:var(--fl-muted);font-size:0.68rem;flex-shrink:0;">— {{ rel[1] }} →</span>
+          <span style="color:var(--fl-cyan);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;">{{ rel[2] }}</span>
+        </div>
+        {% endfor %}
+        <div style="margin-top:1rem;padding:0.75rem;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.15);border-radius:9px;">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--fl-purple);margin-bottom:0.3rem;">🧩 Relationship Summary</div>
+          <div style="font-size:0.75rem;color:#8ba8c8;line-height:1.5;">2 primary suspects identified. 6 entity connections mapped. High overlap detected between Rajesh Kumar Sharma and known phishing infrastructure.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 6: TIMELINE RECONSTRUCTION
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-timeline">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📅 Investigation Timeline</div></div>
+      <div class="fl-card-body">
+        <div class="fl-timeline">
+          {% set tl = [
+            ('done',   '15 May 2025 · 10:00 AM', 'First Victim Complaint',      'Victim reported unauthorized bank transfer of ₹4.2 lakh via UPI to unknown account.'),
+            ('done',   '16 May 2025 · 02:30 PM', 'Bank Transaction Traced',     'HDFC Bank confirmed fraudulent NEFT transfer. Destination account flagged.'),
+            ('done',   '18 May 2025 · 08:30 PM', 'FIR Lodged',                  'FIR-2025-1024 registered at Lucknow Cyber Cell. Case assigned to Inspector Arjun Singh.'),
+            ('done',   '19 May 2025 · 10:15 AM', 'Evidence Uploaded',           'Bank statements, call records, CCTV footage submitted to digital forensics vault.'),
+            ('done',   '19 May 2025 · 02:45 PM', 'AI Analysis Completed',       'InvestiAI detected 3 suspects and 87% match with FIR-2025-0897.'),
+            ('flagged','20 May 2025 · 09:00 AM', 'Suspect Device Identified',   '⚠ Suspect A\'s phone identified via IMEI in CCTV footage metadata.'),
+            ('active', '21 May 2025 · 11:00 AM', 'Arrest Warrant Requested',    'IO submitted request for non-bailable warrant for primary suspect.'),
+            ('pending','22 May 2025',             'Court Hearing (Scheduled)',   'Bail hearing scheduled. Digital forensic report to be submitted as evidence.'),
+            ('pending','TBD',                     'Device Seizure & Analysis',   'Physical mobile forensics pending post-arrest.'),
+          ] %}
+          {% for state, date, title, desc in tl %}
+          <div class="fl-tl-event {{ state }}">
+            <div class="fl-tl-dot"></div>
+            <div class="fl-tl-date">{{ date }}</div>
+            <div class="fl-tl-content">
+              <div class="fl-tl-title">{{ title }}</div>
+              <div class="fl-tl-desc">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Timeline Stats</div></div>
+      <div class="fl-card-body">
+        <div class="fl-grid-2" style="margin-bottom:1rem;">
+          {% for n,l,c in [(9,'Total Events','cyan'),(6,'Completed','green'),(1,'Flagged','red'),(2,'Pending','gold')] %}
+          <div class="fl-stat {{ c }}" style="padding:0.85rem;">
+            <div class="fl-stat-top"><div class="fl-stat-icon">📅</div><div class="fl-stat-glow"></div></div>
+            <div class="fl-stat-num" data-target="{{ n }}">0</div>
+            <div class="fl-stat-label">{{ l }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.5rem;">Key Milestones</div>
+        {% for icon, text in [('🔴','Critical: Suspect device identified via CCTV'),('🟡','Pending: Court hearing on 22 May 2025'),('🟢','Completed: AI analysis & entity extraction'),('🔵','Active: Arrest warrant processing')] %}
+        <div style="display:flex;gap:0.6rem;align-items:flex-start;padding:0.5rem 0;border-bottom:1px solid var(--fl-border);">
+          <span>{{ icon }}</span>
+          <span style="font-size:0.78rem;color:#8ba8c8;">{{ text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 7: IMAGE FORENSICS
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-image">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🖼 Image Forensic Analysis</div></div>
+      <div class="fl-card-body">
+        <div style="background:rgba(3,10,24,0.9);border:1px solid var(--fl-border);border-radius:10px;height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;position:relative;overflow:hidden;">
+          <span style="font-size:3rem;">🖼</span>
+          <div style="position:absolute;top:8px;right:8px;"><span class="fl-status-chip flagged">⚠ Edited</span></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:0.6rem;font-size:0.7rem;color:#8ba8c8;font-family:var(--fl-mono);">screenshot_001.png · 4000×3000 · 1.2 MB</div>
+        </div>
+        {% for label, val, ok in [
+          ('Metadata Present', 'Yes — 12 EXIF fields', True),
+          ('GPS Coordinates', '26.8467°N 80.9462°E', True),
+          ('Duplicate Detection', 'No duplicate found', True),
+          ('Editing Detection', 'Possible: PhotoShop metadata', False),
+          ('Color Profile', 'sRGB — Normal', True),
+          ('Thumbnail Match', 'Thumbnail altered', False),
+        ] %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--fl-border);font-size:0.78rem;">
+          <span style="color:#8ba8c8;">{{ label }}</span>
+          <span style="color:{{ 'var(--fl-green)' if ok else 'var(--fl-red)' }};font-weight:600;">{{ '✓' if ok else '⚠' }} {{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Forensic Scores</div></div>
+      <div class="fl-card-body">
+        {% for label, score, cls in [('Integrity Score', 74, 'gold'), ('Authenticity Score', 62, 'red'), ('Metadata Completeness', 88, 'green'), ('GPS Confidence', 95, 'cyan')] %}
+        <div style="margin-bottom:0.9rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#8ba8c8;margin-bottom:0.35rem;">
+            <span>{{ label }}</span><span style="font-weight:700;color:var(--fl-{{ cls }});">{{ score }}%</span>
+          </div>
+          <div class="fl-progress-track">
+            <div class="fl-progress-fill {{ cls }}" data-width="{{ score }}%" style="width:0;"></div>
+          </div>
+        </div>
+        {% endfor %}
+        <div style="padding:0.85rem;background:rgba(255,68,102,0.06);border:1px solid rgba(255,68,102,0.18);border-radius:9px;margin-top:0.5rem;">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--fl-red);margin-bottom:0.3rem;">⚠ Forensic Finding</div>
+          <div style="font-size:0.75rem;color:#8ba8c8;line-height:1.5;">EXIF data indicates image was processed with Adobe Photoshop CS6. Original capture timestamp may be inaccurate. Thumbnail mismatch detected — possible cropping or content modification.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 8: VIDEO FORENSICS
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-video">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🎥 Video Analysis — cctv_entrance.mp4</div></div>
+      <div class="fl-card-body">
+        <div style="background:rgba(3,10,24,0.9);border:1px solid var(--fl-border);border-radius:10px;height:160px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;position:relative;">
+          <span style="font-size:3rem;">🎥</span>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.85));padding:0.6rem;display:flex;justify-content:space-between;font-size:0.7rem;color:#8ba8c8;">
+            <span>02:14:38</span><span class="fl-status-chip verified">✓ Authentic</span>
+          </div>
+        </div>
+        <div class="fl-meta-grid">
+          {% for k,v in [('Duration','02:14:38'),('Frame Rate','30 fps'),('Codec','H.264'),('Resolution','1920×1080'),('Bitrate','8.5 Mbps'),('Camera','Hikvision DS-2CD2385G1-I'),('Timestamp','2025-05-20 09:15:00'),('Frames','240,780')] %}
+          <div class="fl-meta-item"><span class="fl-meta-label">{{ k }}</span><span class="fl-meta-value">{{ v }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🔍 Key Forensic Frames</div></div>
+      <div class="fl-card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1rem;">
+          {% for ts, label, cls in [('09:15:32','Suspect Enters','red'),('09:17:04','Face Visible','cyan'),('09:19:18','Vehicle LP','gold'),('09:22:45','Suspect Exits','purple')] %}
+          <div style="background:rgba(3,10,24,0.9);border:1px solid var(--fl-border);border-radius:8px;padding:0.65rem;text-align:center;">
+            <span style="font-size:1.5rem;display:block;margin-bottom:0.35rem;">🎞</span>
+            <span class="fl-status-chip {{ 'flagged' if cls=='red' else 'verified' }}" style="font-size:0.6rem;">{{ ts }}</span>
+            <div style="font-size:0.7rem;color:#8ba8c8;margin-top:0.3rem;">{{ label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.5rem;">Detected Objects</div>
+        <div class="fl-keyword-grid">
+          {% for obj, risk in [('Person (×2)','medium'),('Face (×1)','high'),('Vehicle UP-32-BX-1024','critical'),('Mobile Phone','medium'),('ATM Machine','medium')] %}
+          <span class="fl-keyword {{ risk }}">{{ obj }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 9: AUDIO INTELLIGENCE
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-audio">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🎵 Audio Analysis — call_recording.m4a</div></div>
+      <div class="fl-card-body">
+        <div style="background:rgba(3,10,24,0.9);border:1px solid var(--fl-border);border-radius:10px;padding:1.25rem;margin-bottom:1rem;">
+          <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem;">
+            <span style="font-size:1.5rem;">🎵</span>
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;color:var(--fl-text);">call_recording.m4a</div>
+              <div style="font-size:0.7rem;color:var(--fl-muted);">Duration: 07:42 · 44.1kHz · Stereo</div>
+            </div>
+            <span class="fl-status-chip verified" style="margin-left:auto;">✓ Authentic</span>
+          </div>
+          <div style="height:40px;background:rgba(0,200,255,0.06);border:1px solid var(--fl-border);border-radius:6px;display:flex;align-items:center;padding:0 0.75rem;gap:2px;">
+            {% for i in range(60) %}<div style="width:2px;height:{{ [4,8,12,18,24,20,16,10,6,14,22,18,8,12,20,16,24,10,6,18,14,22,8,12,16,20,10,24,18,6,14,8,20,16,12,24,10,18,22,8,16,14,6,20,12,24,18,10,8,22,16,14,20,6,12,24,18,8,10,16][i] }}px;background:var(--fl-cyan);border-radius:1px;opacity:0.7;"></div>{% endfor %}
+          </div>
+        </div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.5rem;">AI Transcript (Excerpt)</div>
+        <div style="background:rgba(0,200,255,0.04);border:1px solid var(--fl-border);border-radius:9px;padding:0.85rem;font-size:0.78rem;color:#8ba8c8;line-height:1.7;font-family:var(--fl-mono);">
+          <span style="color:var(--fl-red);">[Caller A]:</span> "...transfer karo abhi, warna account band ho jayega..."<br>
+          <span style="color:var(--fl-cyan);">[Caller B]:</span> "...kitna transfer karna hai?..."<br>
+          <span style="color:var(--fl-red);">[Caller A]:</span> "...50 hazaar, UPI se <span style="background:rgba(255,68,102,0.2);color:var(--fl-red);padding:0 3px;">fraud@ybl</span> pe..."<br>
+          <span style="color:var(--fl-cyan);">[Caller B]:</span> "...OTP aaya hai, <span style="background:rgba(255,68,102,0.2);color:var(--fl-red);padding:0 3px;">847291</span>..."
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Audio Intelligence Report</div></div>
+      <div class="fl-card-body">
+        <div class="fl-grid-2" style="margin-bottom:1rem;">
+          {% for n,l,c in [(4,'Keywords','red'),(2,'Entities','cyan'),(1,'OTP Shared','red'),(7,'Risk Words','gold')] %}
+          <div class="fl-stat {{ c }}" style="padding:0.85rem;">
+            <div class="fl-stat-top"><div class="fl-stat-icon">🔊</div><div class="fl-stat-glow"></div></div>
+            <div class="fl-stat-num" data-target="{{ n }}">0</div>
+            <div class="fl-stat-label">{{ l }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.5rem;">Detected Risk Indicators</div>
+        <div class="fl-keyword-grid">
+          {% for kw, risk in [('OTP Shared','critical'),('UPI Transfer','critical'),('Account Close Threat','high'),('Impersonation','high'),('Bank Urgency','medium'),('fraud@ybl UPI','critical'),('₹50,000 Amount','medium')] %}
+          <span class="fl-keyword {{ risk }}">{{ kw }}</span>
+          {% endfor %}
+        </div>
+        <div style="margin-top:1rem;padding:0.85rem;background:rgba(255,68,102,0.06);border:1px solid rgba(255,68,102,0.18);border-radius:9px;">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--fl-red);margin-bottom:0.3rem;">🔴 Critical Finding</div>
+          <div style="font-size:0.75rem;color:#8ba8c8;line-height:1.5;">Victim was coerced into sharing OTP (847291) via social engineering. Caller used vishing technique impersonating bank official. UPI ID fraud@ybl confirmed as fraudulent.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 10: DEVICE ANALYSIS
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-device">
+  <div class="fl-card" style="margin-bottom:1.25rem;">
+    <div class="fl-card-header">
+      <div class="fl-card-title">📱 Mobile Forensic Extraction — Xiaomi Redmi Note 12</div>
+      <span class="fl-status-chip verified">✓ Extraction Complete</span>
+    </div>
+    <div class="fl-card-body">
+      <div class="fl-device-grid">
+        {% for icon, count, label in [('👥',342,'Contacts'),('📞',1247,'Call Logs'),('💬',8934,'SMS'),('🟢',15432,'WhatsApp'),('🖼',2341,'Images'),('📄',156,'Documents'),('📦',89,'Apps'),('📍',234,'Locations'),('🌐',567,'Browser History'),('📧',123,'Emails')] %}
+        <div class="fl-device-item">
+          <span class="fl-device-item-icon">{{ icon }}</span>
+          <span class="fl-device-item-count">{{ count }}</span>
+          <span class="fl-device-item-label">{{ label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="fl-card">
+    <div class="fl-card-header"><div class="fl-card-title">📊 Device Activity Chart</div></div>
+    <div class="fl-card-body">
+      <canvas id="flDeviceChart" style="width:100%;height:180px;display:block;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 11: SUSPICIOUS KEYWORD DETECTION
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-keywords">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">🔑 Detected Keywords</div></div>
+      <div class="fl-card-body">
+        {% set kw_groups = [
+          ('🔴 CRITICAL', 'critical', ['OTP 847291', 'Transfer Now', 'Account Blocked', 'fraud@ybl', 'Verify Card']),
+          ('🟡 HIGH',     'high',     ['Bank Account', 'Password', 'CVV', 'PIN', 'Wire Transfer', 'Urgent']),
+          ('🟠 MEDIUM',   'medium',   ['UPI', 'NEFT', 'RTGS', 'Phishing', 'Fake Link', 'KYC']),
+          ('🔵 LOW',      'low',      ['Customer Care', 'Lottery', 'Free Offer', 'Prize', 'Reward']),
+        ] %}
+        {% for group_title, cls, keywords in kw_groups %}
+        <div class="fl-intel-group">
+          <div class="fl-intel-group-title">{{ group_title }}</div>
+          <div class="fl-keyword-grid">
+            {% for kw in keywords %}
+            <span class="fl-keyword {{ cls }}">{{ kw }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📊 Keyword Statistics</div></div>
+      <div class="fl-card-body">
+        <div class="fl-grid-2" style="margin-bottom:1rem;">
+          {% for n,l,c in [(5,'Critical','red'),(6,'High','gold'),(6,'Medium','purple'),(5,'Low','cyan')] %}
+          <div class="fl-stat {{ c }}" style="padding:0.85rem;">
+            <div class="fl-stat-top"><div class="fl-stat-icon">🔑</div><div class="fl-stat-glow"></div></div>
+            <div class="fl-stat-num" data-target="{{ n }}">0</div>
+            <div class="fl-stat-label">{{ l }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--fl-muted);margin-bottom:0.6rem;">Sources</div>
+        {% for src, count, pct, cls in [('WhatsApp Chat Export', 14, 64, 'cyan'), ('Call Recording Transcript', 5, 23, 'purple'), ('Bank Statement', 3, 13, 'gold')] %}
+        <div style="margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#8ba8c8;margin-bottom:0.35rem;">
+            <span>{{ src }}</span><span>{{ count }} ({{ pct }}%)</span>
+          </div>
+          <div class="fl-progress-track">
+            <div class="fl-progress-fill {{ cls }}" data-width="{{ pct }}%" style="width:0;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 12: KNOWLEDGE GRAPH
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-graph">
+  <div class="fl-card">
+    <div class="fl-card-header">
+      <div class="fl-card-title">🕸 Forensic Relationship Graph</div>
+      <div style="display:flex;gap:0.5rem;">
+        {% for dot, label, c in [('#00c8ff','Case','#00c8ff44'),('#ff4466','Suspect','#ff446644'),('#a855f7','Phone/Email','#a855f744'),('#f59e0b','Evidence','#f59e0b44'),('#00ff88','Bank/UPI','#00ff8844')] %}
+        <span style="display:flex;align-items:center;gap:4px;font-size:0.65rem;color:{{ dot }};">
+          <span style="width:8px;height:8px;border-radius:50%;background:{{ dot }};box-shadow:0 0 6px {{ dot }};"></span>{{ label }}
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="fl-card-body" style="padding:0;">
+      <canvas id="flKnowledgeGraph" style="width:100%;height:460px;display:block;border-radius:0 0 14px 14px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 13: LINKED EVIDENCE
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-links">
+  <div class="fl-grid-4" style="margin-bottom:1.25rem;">
+    {% for n,l,c in [(4,'Phone Matches','cyan'),(2,'Email Matches','purple'),(3,'Device Matches','green'),(1,'Account Match','gold')] %}
+    <div class="fl-stat {{ c }}">
+      <div class="fl-stat-top"><div class="fl-stat-icon">🔗</div><div class="fl-stat-glow"></div></div>
+      <div class="fl-stat-num" data-target="{{ n }}">0</div>
+      <div class="fl-stat-label">{{ l }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="fl-card">
+    <div class="fl-card-header"><div class="fl-card-title">🔗 Linked Evidence Findings</div></div>
+    <div class="fl-card-body" style="padding:0;">
+      <div class="fl-table-wrap">
+        <table class="fl-table">
+          <thead><tr><th>Match Type</th><th>Value</th><th>Evidence A</th><th>Evidence B</th><th>Similarity</th><th>Relevance</th></tr></thead>
+          <tbody>
+            {% for mtype, val, evA, evB, sim, rel in [
+              ('Phone Number', '+91-9876543210', 'call_recording.m4a', 'whatsapp_export.txt', '100%', 'Critical'),
+              ('UPI ID', 'fraud@ybl', 'call_recording.m4a', 'bank_statement.pdf', '100%', 'Critical'),
+              ('Device IMEI', '352910xxxxxxx', 'cctv_entrance.mp4', 'device_backup.zip', '94%', 'High'),
+              ('Email', 'suspect.alpha@protonmail.com', 'whatsapp_export.txt', 'bank_statement.pdf', '100%', 'High'),
+              ('GPS Location', '26.8467°N 80.9462°E', 'screenshot_001.png', 'cctv_entrance.mp4', '87%', 'Medium'),
+            ] %}
+            <tr>
+              <td><span class="fl-status-chip analyzing">{{ mtype }}</span></td>
+              <td class="mono" style="font-size:0.7rem;">{{ val }}</td>
+              <td style="font-size:0.74rem;">{{ evA }}</td>
+              <td style="font-size:0.74rem;">{{ evB }}</td>
+              <td style="font-weight:700;color:{{ 'var(--fl-red)' if sim=='100%' else 'var(--fl-gold)' }};">{{ sim }}</td>
+              <td><span class="fl-risk-chip {{ rel|lower }}">{{ rel }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 14: AI RISK ASSESSMENT
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-risk">
+  <div class="fl-grid-2">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">⚡ Risk Assessment</div></div>
+      <div class="fl-card-body">
+        <div class="fl-gauge-wrap">
+          <div class="fl-gauge">
+            <canvas id="flRiskGauge" width="160" height="160"></canvas>
+            <div class="fl-gauge-val">72</div>
+          </div>
+          <div class="fl-gauge-label">Risk Score</div>
+          <div style="margin-top:0.75rem;"><span class="fl-risk-chip high">HIGH RISK</span></div>
+        </div>
+        <div style="margin-top:1.25rem;">
+          {% for label, score, cls in [('Evidence Tampering Risk', 68, 'gold'), ('Suspect Flight Risk', 82, 'red'), ('Data Destruction Risk', 55, 'gold'), ('Organized Crime Link', 74, 'red'), ('Repeat Offence Probability', 61, 'purple')] %}
+          <div style="margin-bottom:0.8rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#8ba8c8;margin-bottom:0.3rem;">
+              <span>{{ label }}</span><span style="font-weight:700;color:var(--fl-{{ cls }});">{{ score }}%</span>
+            </div>
+            <div class="fl-progress-track">
+              <div class="fl-progress-fill {{ cls }}" data-width="{{ score }}%" style="width:0;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">💡 AI Recommendations</div></div>
+      <div class="fl-card-body">
+        {% for priority, icon, title, desc in [
+          ('CRITICAL','🔴','Arrest Warrant Required','Primary suspect flight risk is high (82%). Immediate non-bailable warrant recommended before further investigation.'),
+          ('HIGH','🟡','Seize All Digital Devices','Mobile phone and laptop of Suspect A must be seized immediately to prevent evidence destruction.'),
+          ('HIGH','🟡','Freeze Bank Accounts','Both HDFC A/C 45210099887766 and SBI linked accounts should be frozen via court order.'),
+          ('MEDIUM','🟠','Request CCTV from ATM','ATM location footage from 18-19 May 2025 should be obtained to corroborate suspect timeline.'),
+          ('MEDIUM','🟠','Forensic Voice Analysis','Enhance audio quality of call_recording.m4a for voice fingerprinting of Suspect A.'),
+          ('LOW','🔵','Cross-reference FIR-2025-0897','Share entity data with FIR-2025-0897 investigation team for consolidated prosecution.'),
+        ] %}
+        <div style="display:flex;gap:0.75rem;padding:0.7rem 0.85rem;background:rgba(0,200,255,0.03);border:1px solid var(--fl-border);border-radius:9px;margin-bottom:0.5rem;">
+          <span style="font-size:1.1rem;flex-shrink:0;">{{ icon }}</span>
+          <div>
+            <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.2rem;">
+              <span class="fl-risk-chip {{ priority|lower }}" style="font-size:0.58rem;padding:1px 6px;">{{ priority }}</span>
+              <span style="font-size:0.8rem;font-weight:700;color:var(--fl-text);">{{ title }}</span>
+            </div>
+            <p style="font-size:0.74rem;color:#6b8aad;line-height:1.5;margin:0;">{{ desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB 15: FORENSIC REPORT GENERATOR
+     ══════════════════════════════════════════════════════════════ -->
+<div class="fl-panel" id="fl-report">
+  <div class="fl-grid-2" style="margin-bottom:1.25rem;">
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📄 Report Configuration</div></div>
+      <div class="fl-card-body">
+        <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.25rem;">
+          {% for section in ['Evidence Summary', 'Metadata Findings', 'Entity Analysis', 'Timeline Reconstruction', 'Risk Assessment', 'Integrity Verification', 'Communication Intelligence', 'Investigator Notes'] %}
+          <label style="display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;color:#8ba8c8;cursor:pointer;">
+            <input type="checkbox" checked style="accent-color:var(--fl-cyan);width:14px;height:14px;">
+            {{ section }}
+          </label>
+          {% endfor %}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <button id="flReportBtn" class="fl-btn solid" style="justify-content:center;padding:0.75rem;">📄 Generate Forensic Report</button>
+          <button onclick="flPrintReport()" class="fl-btn green" style="justify-content:center;padding:0.65rem;">🖨 Export / Print</button>
+        </div>
+      </div>
+    </div>
+    <div class="fl-card">
+      <div class="fl-card-header"><div class="fl-card-title">📋 Report Details</div></div>
+      <div class="fl-card-body">
+        <div class="fl-meta-grid">
+          {% for k,v in [('Case ID','FIR-2025-1024'),('Generated By',current_user.full_name if current_user else 'Insp. Arjun Singh'),('Department','Cyber Crime Unit'),('Classification','CONFIDENTIAL'),('Date',now.strftime('%d %b %Y') if now else '21 Jun 2026'),('Report Version','v1.0')] %}
+          <div class="fl-meta-item"><span class="fl-meta-label">{{ k }}</span><span class="fl-meta-value">{{ v }}</span></div>
+          {% endfor %}
+        </div>
+        <div style="margin-top:1rem;padding:0.75rem;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.15);border-radius:9px;">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--fl-green);margin-bottom:0.25rem;">⛓ SecureChain Certified</div>
+          <div style="font-size:0.72rem;color:#8ba8c8;">This report will include SHA-256 verified evidence hashes and a tamper-evident digital seal compliant with IT Act 2000, Section 65B.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="flReportOut" style="display:none;"></div>
+</div>
+
+</div><!-- /fl-content -->
+</div><!-- /fl-page -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/forensics.js') }}"></script>
+{% endblock %}
+a

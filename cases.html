@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Case Management{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-title">📁 Case Management</div>
+  <div class="breadcrumb">Dashboard › <span>Cases</span></div>
+</div>
+
+<!-- Toolbar -->
+<div class="cases-toolbar">
+  <button class="filter-btn active" onclick="filterCases('all', this)">All Cases</button>
+  <button class="filter-btn" onclick="filterCases('Under Investigation', this)">Under Investigation</button>
+  <button class="filter-btn" onclick="filterCases('Open', this)">Open</button>
+  <button class="filter-btn" onclick="filterCases('Closed', this)">Closed</button>
+  <button class="filter-btn" onclick="filterCases('High', this)">High Priority</button>
+  <button class="btn-new-case" onclick="openModal('newCaseModal')">➕ New Case</button>
+</div>
+
+<!-- Stats row -->
+<div class="stats-grid" style="margin-bottom:1.25rem;">
+  <div class="stat-card blue">
+    <div class="stat-card-top"><div class="stat-icon">📁</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="{{ cases|length }}">{{ cases|length }}</div>
+    <div class="stat-label">Total Cases</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-card-top"><div class="stat-icon">🔍</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="{{ cases|selectattr('status','equalto','Under Investigation')|list|length }}">
+      {{ cases|selectattr('status','equalto','Under Investigation')|list|length }}
+    </div>
+    <div class="stat-label">Investigating</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-card-top"><div class="stat-icon">🔴</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="{{ cases|selectattr('priority','equalto','High')|list|length }}">
+      {{ cases|selectattr('priority','equalto','High')|list|length }}
+    </div>
+    <div class="stat-label">High Priority</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-card-top"><div class="stat-icon">✅</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="{{ cases|selectattr('status','equalto','Closed')|list|length }}">
+      {{ cases|selectattr('status','equalto','Closed')|list|length }}
+    </div>
+    <div class="stat-label">Closed Cases</div>
+  </div>
+</div>
+
+<!-- Cases grid -->
+<div class="cases-grid" id="casesGrid">
+  <!-- Demo card always visible -->
+  <a href="{{ url_for('dashboard') }}" class="case-card high"
+     data-status="Under Investigation" data-priority="High">
+    <div class="case-card-top">
+      <div class="case-card-fir">FIR-2025-1024</div>
+      <span class="case-badge badge-status-investigation">Active</span>
+    </div>
+    <div class="case-card-body">
+      <strong>Cyber Fraud &amp; Financial Theft</strong>
+      Lucknow, Uttar Pradesh · Cyber Crime Unit - 2
+    </div>
+    <div class="case-card-footer">
+      <span class="case-card-meta">📅 18 May 2025</span>
+      <span class="case-badge badge-priority-high">High</span>
+    </div>
+  </a>
+
+  {% for case in cases %}
+  {% if case.case_id != 'FIR-2025-1024' %}
+  <a href="{{ url_for('case_detail', case_db_id=case.id) }}" class="case-card {{ case.priority|lower }}"
+     data-status="{{ case.status }}" data-priority="{{ case.priority }}">
+    <div class="case-card-top">
+      <div class="case-card-fir">{{ case.case_id }}</div>
+      <span class="case-badge badge-status-{{ case.status|lower|replace(' ','') }}">
+        {{ case.status }}
+      </span>
+    </div>
+    <div class="case-card-body">
+      <strong>{{ case.crime_type }}</strong>
+      {{ case.location or '—' }} · {{ case.assigned_team or '—' }}
+    </div>
+    <div class="case-card-footer">
+      <span class="case-card-meta">📅 {{ case.reported_on[:10] if case.reported_on else '—' }}</span>
+      <span class="case-badge badge-priority-{{ case.priority|lower }}">{{ case.priority }}</span>
+    </div>
+  </a>
+  {% endif %}
+  {% endfor %}
+
+  {% if not cases %}
+  <!-- Demo placeholder cards -->
+  {% set demo = [
+    ('FIR-2025-0897', 'Phishing &amp; Identity Theft', 'Under Investigation', 'Medium', 'Delhi', '15 May 2025'),
+    ('FIR-2025-0762', 'Online Banking Fraud',          'Closed',              'Low',    'Mumbai', '02 Apr 2025'),
+    ('FIR-2025-1010', 'Ransomware Attack',             'Open',                'High',   'Bengaluru', '12 May 2025'),
+  ] %}
+  {% for fir, crime, status, priority, loc, date in demo %}
+  <div class="case-card {{ priority|lower }}" data-status="{{ status }}" data-priority="{{ priority }}">
+    <div class="case-card-top">
+      <div class="case-card-fir">{{ fir }}</div>
+      <span class="case-badge badge-status-{{ status|lower|replace(' ','') }}">{{ status }}</span>
+    </div>
+    <div class="case-card-body">
+      <strong>{{ crime }}</strong>
+      {{ loc }} · CCU Team
+    </div>
+    <div class="case-card-footer">
+      <span class="case-card-meta">📅 {{ date }}</span>
+      <span class="case-badge badge-priority-{{ priority|lower }}">{{ priority }}</span>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+
+<!-- ── New Case Modal ─────────────────────────────────────────── -->
+<div class="case-form-overlay" id="newCaseModal">
+  <div class="case-form-modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Register New Case</div>
+      <button class="modal-close" onclick="closeModal('newCaseModal')">✕</button>
+    </div>
+
+    <form method="POST" action="{{ url_for('new_case') }}">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Case Title *</label>
+          <input type="text" name="title" placeholder="Brief case title" required>
+        </div>
+        <div class="form-field">
+          <label>Crime Type *</label>
+          <select name="crime_type" required>
+            <option value="">Select type</option>
+            <option>Cyber Fraud</option>
+            <option>Cyber Fraud &amp; Financial Theft</option>
+            <option>Phishing &amp; Identity Theft</option>
+            <option>Ransomware Attack</option>
+            <option>Online Banking Fraud</option>
+            <option>Social Media Crime</option>
+            <option>Data Breach</option>
+            <option>Child Online Safety</option>
+            <option>Other Cybercrime</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Priority</label>
+          <select name="priority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select name="status">
+            <option value="Open">Open</option>
+            <option value="Under Investigation">Under Investigation</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Location</label>
+          <input type="text" name="location" placeholder="City, State">
+        </div>
+        <div class="form-field">
+          <label>Assigned Team</label>
+          <input type="text" name="assigned_team" placeholder="e.g. Cyber Crime Unit - 2">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Case Description</label>
+        <textarea name="description" rows="3"
+                  placeholder="Describe the incident, modus operandi, and initial findings…"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">🗂 Register Case</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterCases(filter, btn) {
+  // Update active button
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const cards = document.querySelectorAll('#casesGrid .case-card');
+  cards.forEach(card => {
+    if (filter === 'all') {
+      card.style.display = '';
+    } else {
+      const status   = (card.dataset.status   || '').toLowerCase();
+      const priority = (card.dataset.priority || '').toLowerCase();
+      const match    = status.includes(filter.toLowerCase()) || priority.includes(filter.toLowerCase());
+      card.style.display = match ? '' : 'none';
+    }
+  });
+}
+
+{% if show_form %}
+// Auto-open modal if redirected from new_case route
+window.addEventListener('DOMContentLoaded', () => openModal('newCaseModal'));
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,530 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-title">🔎 Case Dashboard</div>
+  <div class="breadcrumb">
+    Dashboard › Cases ›
+    <span>{{ featured.case_id if featured else 'FIR-2025-1024' }}</span>
+  </div>
+</div>
+
+<!-- ── Primary Case Panel ─────────────────────────────────────── -->
+{% if featured %}
+<div class="featured-case">
+  <div class="featured-case-grid">
+    <div>
+      <div class="case-meta-row">
+        <span class="case-badge badge-status-investigation">⬤ {{ featured.status }}</span>
+        <span class="case-badge badge-priority-{{ featured.priority|lower }}">
+          {% if featured.priority == 'High' %}🔴{% elif featured.priority == 'Medium' %}🟡{% else %}🟢{% endif %}
+          {{ featured.priority }} Priority
+        </span>
+      </div>
+      <div class="case-id">{{ featured.case_id }}</div>
+      <div class="case-crime-type">{{ featured.crime_type }}</div>
+      <div class="case-detail-grid">
+        <div class="case-detail-item">
+          <label>Reported On</label>
+          <span>{{ featured.reported_on[:10] if featured.reported_on else '—' }}</span>
+        </div>
+        <div class="case-detail-item">
+          <label>Location</label>
+          <span>{{ featured.location or '—' }}</span>
+        </div>
+        <div class="case-detail-item">
+          <label>Investigating Officer</label>
+          <span>{{ featured.officer_name or (current_user.full_name if current_user else '—') }}</span>
+        </div>
+        <div class="case-detail-item">
+          <label>Assigned Team</label>
+          <span>{{ featured.assigned_team or '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investigation image placeholder -->
+    <div class="case-image-panel">
+      <div class="case-image-placeholder">
+        <span class="img-icon">🖥</span>
+        <p>DIGITAL INVESTIGATION</p>
+        <p style="font-size:0.62rem;margin-top:4px;color:rgba(107,138,173,0.6);">CYBER CRIME UNIT</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Stat Cards ─────────────────────────────────────────────── -->
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-card-top">
+      <div class="stat-icon">🗂</div>
+      <div class="stat-glow"></div>
+    </div>
+    <div class="stat-number" data-target="{{ stats.evidence_count }}">{{ stats.evidence_count }}</div>
+    <div class="stat-label">Evidence Items</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-card-top">
+      <div class="stat-icon">👤</div>
+      <div class="stat-glow"></div>
+    </div>
+    <div class="stat-number" data-target="{{ stats.suspect_count }}">{{ stats.suspect_count }}</div>
+    <div class="stat-label">Suspects</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-card-top">
+      <div class="stat-icon">🔗</div>
+      <div class="stat-glow"></div>
+    </div>
+    <div class="stat-number" data-target="{{ stats.linked_count }}">{{ stats.linked_count }}</div>
+    <div class="stat-label">Linked Cases</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-card-top">
+      <div class="stat-icon">📅</div>
+      <div class="stat-glow"></div>
+    </div>
+    <div class="stat-number" data-target="{{ stats.days_active }}">{{ stats.days_active }}</div>
+    <div class="stat-label">Days Active</div>
+  </div>
+</div>
+
+<!-- ── Main Grid: Timeline + AI Insights ─────────────────────── -->
+<div class="dashboard-grid">
+
+  <!-- Timeline -->
+  <div class="glass-card timeline">
+    <div class="section-header">
+      <div class="section-title">Case Timeline</div>
+    </div>
+    <div class="timeline-track">
+      <div class="timeline-event done">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-time">18 May 2025 · 08:30 PM</div>
+          <div class="timeline-title">Case Registered</div>
+          <div class="timeline-desc">FIR lodged at Lucknow Cyber Police Station. Initial complaint recorded.</div>
+        </div>
+      </div>
+      <div class="timeline-event done">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-time">19 May 2025 · 10:15 AM</div>
+          <div class="timeline-title">Evidence Uploaded</div>
+          <div class="timeline-desc">Bank statements, CCTV footage, and call records submitted to evidence vault.</div>
+        </div>
+      </div>
+      <div class="timeline-event done">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-time">19 May 2025 · 02:45 PM</div>
+          <div class="timeline-title">AI Analysis Completed</div>
+          <div class="timeline-desc">InvestiAI detected 3 entities and flagged a high-similarity case match.</div>
+        </div>
+      </div>
+      <div class="timeline-event active">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-time">20 May 2025 · 09:00 AM</div>
+          <div class="timeline-title">Suspect Identified</div>
+          <div class="timeline-desc">Primary suspect linked to bank account used for fraudulent transfers.</div>
+        </div>
+      </div>
+      <div class="timeline-event pending">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-time">Pending</div>
+          <div class="timeline-title">Linked Case Found</div>
+          <div class="timeline-desc">Case FIR-2025-0897 flagged as 87% similar. Cross-investigation initiated.</div>
+        </div>
+      </div>
+    </div>
+    <a href="#" class="btn-timeline">👁 View Complete Timeline</a>
+  </div>
+
+  <!-- AI Insights + Evidence Overview side panel -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+    <!-- Evidence Overview -->
+    <div class="glass-card evidence-overview">
+      <div class="section-header">
+        <div class="section-title">Evidence Overview</div>
+      </div>
+      <div class="evidence-type-grid">
+        <div class="ev-type-chip">
+          <span class="ev-type-icon">🖼</span>
+          <span class="ev-type-count">10</span>
+          <span class="ev-type-label">Images</span>
+        </div>
+        <div class="ev-type-chip">
+          <span class="ev-type-icon">📄</span>
+          <span class="ev-type-count">6</span>
+          <span class="ev-type-label">Documents</span>
+        </div>
+        <div class="ev-type-chip">
+          <span class="ev-type-icon">🎥</span>
+          <span class="ev-type-count">3</span>
+          <span class="ev-type-label">Videos</span>
+        </div>
+        <div class="ev-type-chip">
+          <span class="ev-type-icon">🎵</span>
+          <span class="ev-type-count">2</span>
+          <span class="ev-type-label">Audio</span>
+        </div>
+        <div class="ev-type-chip">
+          <span class="ev-type-icon">📦</span>
+          <span class="ev-type-count">3</span>
+          <span class="ev-type-label">Others</span>
+        </div>
+        <div class="ev-type-chip">
+          <canvas id="evidenceChart" width="60" height="60" style="display:block;margin:0 auto;"></canvas>
+        </div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>Evidence Analysis Progress</span>
+          <span class="text-blue">78%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" data-width="78%" style="width:0;"></div>
+        </div>
+        <div class="progress-meta">19 / 24 items analyzed · Est. completion: 21 May 2025</div>
+      </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="glass-card ai-panel">
+      <div class="section-header">
+        <div class="section-title">🤖 AI Insights</div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-header">
+          <span class="ai-insight-icon">🔍</span>
+          <span class="ai-insight-title">3 Entities Detected</span>
+        </div>
+        <div class="ai-insight-tags">
+          <span class="ai-tag">📱 Phone Number</span>
+          <span class="ai-tag">🏦 Bank Account</span>
+          <span class="ai-tag">📧 Email</span>
+        </div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-header">
+          <span class="ai-insight-icon">🔗</span>
+          <span class="ai-insight-title">High Similarity Case Found</span>
+        </div>
+        <div class="ai-insight-body">FIR-2025-0897 — 87% match on crime pattern and suspect profile.</div>
+      </div>
+      <div class="ai-insight">
+        <div class="ai-insight-header">
+          <span class="ai-insight-icon">⚠</span>
+          <span class="ai-insight-title">Missing Evidence</span>
+        </div>
+        <div class="ai-insight-body">Device forensic report recommended for suspect's mobile device.</div>
+      </div>
+      <div class="ai-panel-actions">
+        <a href="{{ url_for('ai_analysis') }}" class="btn-ai secondary">👁 View</a>
+        <a href="{{ url_for('ai_analysis') }}" class="btn-ai primary">📄 Generate Report</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Linked Cases ────────────────────────────────────────────── -->
+<div class="two-col" style="margin-bottom:1.25rem;">
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">🔗 Linked Cases</div>
+    </div>
+    <div class="linked-case-card">
+      <div class="linked-match-score score-high">87%</div>
+      <div class="linked-case-info">
+        <div class="linked-case-id">FIR-2025-0897</div>
+        <div class="linked-case-meta">Status: Under Investigation · Cyber Fraud</div>
+      </div>
+      <a href="{{ url_for('linked_cases') }}" class="btn-ai secondary" style="padding:0.4rem 0.75rem;font-size:0.72rem;">View</a>
+    </div>
+    <div class="linked-case-card">
+      <div class="linked-match-score score-med">63%</div>
+      <div class="linked-case-info">
+        <div class="linked-case-id">FIR-2025-0762</div>
+        <div class="linked-case-meta">Status: Closed · Financial Fraud</div>
+      </div>
+      <a href="{{ url_for('linked_cases') }}" class="btn-ai secondary" style="padding:0.4rem 0.75rem;font-size:0.72rem;">View</a>
+    </div>
+    <a href="{{ url_for('linked_cases') }}" class="btn-add-link">➕ Add Connection</a>
+  </div>
+
+  <!-- Recent Evidence -->
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">📂 Recent Evidence</div>
+    </div>
+    <div class="evidence-gallery" style="grid-template-columns:repeat(3,1fr);">
+      {% set demo_evidence = [
+        ('📄', 'document', 'bank_statement.pdf', '19 May 2025'),
+        ('🖼', 'image',    'screenshot_001.png', '19 May 2025'),
+        ('🎥', 'video',    'cctv_entrance.mp4',  '20 May 2025'),
+        ('🎵', 'audio',    'call_recording.m4a', '20 May 2025'),
+        ('🖼', 'image',    'whatsapp_chat.png',  '20 May 2025'),
+        ('📄', 'document', 'suspect_id.pdf',     '21 May 2025'),
+      ] %}
+      {% if evidence %}
+        {% for ev in evidence[:6] %}
+        <div class="ev-card">
+          <div class="ev-preview">
+            {% if ev.file_type == 'image' %}🖼{% elif ev.file_type == 'video' %}🎥{% elif ev.file_type == 'audio' %}🎵{% else %}📄{% endif %}
+            <span class="ev-type-badge ev-type-{{ ev.file_type }}">{{ ev.file_type }}</span>
+          </div>
+          <div class="ev-filename">{{ ev.original_name }}</div>
+          <div class="ev-meta">{{ ev.upload_date[:10] }}<br>{{ ev.uploader_name or 'System' }}</div>
+          <div class="ev-verified">✓ Verified</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        {% for icon, ftype, name, date in demo_evidence %}
+        <div class="ev-card">
+          <div class="ev-preview">
+            {{ icon }}
+            <span class="ev-type-badge ev-type-{{ ftype }}">{{ ftype }}</span>
+          </div>
+          <div class="ev-filename">{{ name }}</div>
+          <div class="ev-meta">{{ date }}<br>Insp. A. Singh</div>
+          <div class="ev-verified">✓ Verified</div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Knowledge Graph + Heatmap ──────────────────────────────── -->
+<div class="two-col" style="margin-bottom:1.25rem;">
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">🕸 Crime Knowledge Graph</div>
+    </div>
+    <canvas id="knowledgeGraph"></canvas>
+  </div>
+
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">🗺 Investigation Heatmap</div>
+    </div>
+    <div class="heatmap-container">
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:0.75rem;font-size:0.7rem;color:var(--text-muted);">
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff4466;margin-right:4px;"></span>High</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f59e0b;margin-right:4px;"></span>Medium</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#00c8ff44;margin-right:4px;"></span>Low</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── AI Copilot + Audit Log ─────────────────────────────────── -->
+<div class="two-col" style="margin-bottom:1.25rem;">
+
+  <!-- AI Copilot -->
+  <div class="glass-card" style="overflow:hidden;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border-subtle);">
+      <div class="section-title">🤖 AI Investigation Copilot</div>
+    </div>
+    <div class="copilot-quick-btns">
+      <button class="quick-btn" data-prompt="Summarize this case">📋 Summarize case</button>
+      <button class="quick-btn" data-prompt="Show linked cases and their similarities">🔗 Linked cases</button>
+      <button class="quick-btn" data-prompt="What evidence is missing from this investigation?">⚠ Missing evidence</button>
+      <button class="quick-btn" data-prompt="Generate a brief investigation report">📄 Report</button>
+    </div>
+    <div class="copilot-container">
+      <div class="copilot-messages" id="copilotMessages">
+        <div class="chat-msg ai">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-bubble">
+            Hello, I'm InvestiAI Copilot. I'm ready to assist with case
+            <strong>{{ featured.case_id if featured else 'FIR-2025-1024' }}</strong>.
+            How can I help your investigation?
+          </div>
+        </div>
+      </div>
+      <form id="copilotForm" class="copilot-input-area">
+        <textarea class="copilot-input" id="copilotInput"
+                  rows="1" placeholder="Ask about this case…"></textarea>
+        <button type="submit" class="copilot-send-btn">▶</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Officer Activity Log -->
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">👮 Officer Activity</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.55rem;">
+      {% set demo_activities = [
+        ('Login',            '21 May 2025 · 09:00', '🟢'),
+        ('Evidence Upload',  '21 May 2025 · 09:30', '🔵'),
+        ('AI Analysis',      '21 May 2025 · 10:00', '🟣'),
+        ('Report Generated', '21 May 2025 · 10:45', '🟡'),
+        ('Case Assignment',  '20 May 2025 · 16:00', '🟠'),
+      ] %}
+      {% if activities %}
+        {% for act in activities[:5] %}
+        <div style="display:flex;align-items:center;gap:0.7rem;padding:0.55rem 0;
+                    border-bottom:1px solid var(--border-subtle);">
+          <span style="font-size:1rem;">⬤</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.8rem;color:var(--text-primary);font-weight:600;">{{ act.activity }}</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);">{{ act.timestamp[:16] if act.timestamp else '' }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        {% for name, ts, dot in demo_activities %}
+        <div style="display:flex;align-items:center;gap:0.7rem;padding:0.55rem 0;
+                    border-bottom:1px solid var(--border-subtle);">
+          <span style="font-size:1rem;">{{ dot }}</span>
+          <div style="flex:1;">
+            <div style="font-size:0.8rem;color:var(--text-primary);font-weight:600;">{{ name }}</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);">{{ ts }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Audit Trail ────────────────────────────────────────────── -->
+<div class="glass-card p-md" style="margin-bottom:1.25rem;">
+  <div class="section-header">
+    <div class="section-title">📋 Audit Trail</div>
+    <a href="{{ url_for('audit_logs_view') }}" class="btn-ai secondary" style="padding:0.4rem 0.75rem;font-size:0.72rem;">View All</a>
+  </div>
+  <div class="audit-table-wrapper">
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Officer</th>
+          <th>Action</th>
+          <th>Details</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set demo_logs = [
+          ('21 May 2025 · 10:45', 'Insp. Arjun Singh', 'LOGIN',    'User logged in.', '192.168.1.101'),
+          ('21 May 2025 · 10:30', 'Insp. Arjun Singh', 'AI_ANALYSIS', 'AI analysis for FIR-2025-1024', '192.168.1.101'),
+          ('21 May 2025 · 10:15', 'Insp. Arjun Singh', 'UPLOAD_EVIDENCE', 'cctv_entrance.mp4 uploaded', '192.168.1.101'),
+          ('20 May 2025 · 16:00', 'Admin',              'CREATE_CASE',    'Case FIR-2025-1024 created', '10.0.0.1'),
+          ('20 May 2025 · 09:00', 'Insp. Arjun Singh', 'LOGIN',           'User logged in.', '192.168.1.101'),
+        ] %}
+        {% if audit_logs %}
+          {% for log in audit_logs[:8] %}
+          <tr>
+            <td class="mono" style="font-size:0.72rem;">{{ log.timestamp[:16] if log.timestamp else '—' }}</td>
+            <td>{{ log.full_name or log.username or '—' }}</td>
+            <td>
+              {% set ac = log.action %}
+              <span class="audit-action-badge
+                {% if 'LOGIN' in ac %}action-login
+                {% elif 'UPLOAD' in ac %}action-upload
+                {% elif 'AI' in ac %}action-ai
+                {% elif 'CREATE' in ac %}action-create
+                {% elif 'LOGOUT' in ac %}action-logout
+                {% else %}action-default{% endif %}">
+                {{ ac }}
+              </span>
+            </td>
+            <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ log.details or '—' }}</td>
+            <td class="mono" style="font-size:0.7rem;">{{ log.ip_address or '—' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          {% for ts, officer, action, details, ip in demo_logs %}
+          <tr>
+            <td class="mono" style="font-size:0.72rem;">{{ ts }}</td>
+            <td>{{ officer }}</td>
+            <td>
+              <span class="audit-action-badge
+                {% if 'LOGIN' in action %}action-login
+                {% elif 'UPLOAD' in action %}action-upload
+                {% elif 'AI' in action %}action-ai
+                {% elif 'CREATE' in action %}action-create
+                {% else %}action-default{% endif %}">
+                {{ action }}
+              </span>
+            </td>
+            <td>{{ details }}</td>
+            <td class="mono" style="font-size:0.7rem;">{{ ip }}</td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Activity chart -->
+<div class="glass-card p-md" style="margin-bottom:1.25rem;">
+  <!-- ── Forensics Lab Quick Access ──────────────────────────── -->
+  <a href="{{ url_for('forensics.forensics_lab') }}"
+     style="display:flex;align-items:center;gap:1.25rem;padding:1.1rem 1.25rem;
+            background:linear-gradient(135deg,rgba(0,200,255,0.08),rgba(168,85,247,0.06));
+            border:1px solid rgba(0,200,255,0.22);border-radius:12px;
+            text-decoration:none;margin-bottom:1.25rem;transition:all 0.22s;position:relative;overflow:hidden;"
+     onmouseover="this.style.background='linear-gradient(135deg,rgba(0,200,255,0.15),rgba(168,85,247,0.12))';this.style.boxShadow='0 0 30px rgba(0,200,255,0.15)'"
+     onmouseout="this.style.background='linear-gradient(135deg,rgba(0,200,255,0.08),rgba(168,85,247,0.06))';this.style.boxShadow='none'">
+    <!-- Top gradient line -->
+    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#00c8ff,#a855f7,transparent);"></div>
+    <!-- Icon -->
+    <div style="width:52px;height:52px;background:linear-gradient(135deg,rgba(0,200,255,0.15),rgba(168,85,247,0.12));
+                border:1px solid rgba(0,200,255,0.3);border-radius:14px;
+                display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;
+                box-shadow:0 0 18px rgba(0,200,255,0.15);">🔬</div>
+    <!-- Text -->
+    <div style="flex:1;">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.2rem;">
+        <span style="font-size:1rem;font-weight:800;letter-spacing:0.06em;
+                     background:linear-gradient(135deg,#00c8ff,#a855f7);
+                     -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+          DIGITAL FORENSICS LAB
+        </span>
+        <span style="font-size:0.6rem;background:linear-gradient(135deg,#a855f7,#00c8ff);
+                     -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+                     background-clip:text;font-weight:900;letter-spacing:0.08em;
+                     border:1px solid rgba(168,85,247,0.3);padding:1px 6px;border-radius:4px;">NEW</span>
+      </div>
+      <div style="font-size:0.74rem;color:#6b8aad;letter-spacing:0.06em;">
+        AI-Powered Digital Evidence Analysis · Metadata · Entity Extraction · Risk Assessment · Forensic Reports
+      </div>
+    </div>
+    <!-- Feature pills -->
+    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;max-width:220px;">
+      {% for label in ['15 Features','SHA-256','AI Analysis','Graph','Reports'] %}
+      <span style="font-size:0.6rem;padding:2px 8px;border-radius:10px;
+                   background:rgba(0,200,255,0.08);border:1px solid rgba(0,200,255,0.18);color:#00c8ff;
+                   font-weight:700;letter-spacing:0.06em;">{{ label }}</span>
+      {% endfor %}
+    </div>
+    <!-- Arrow -->
+    <div style="font-size:1.4rem;color:#00c8ff;opacity:0.6;flex-shrink:0;">→</div>
+  </a>
+</div>
+
+<div class="glass-card p-md">
+  <div class="section-header">
+    <div class="section-title">📊 Weekly Officer Activity</div>
+  </div>
+  <canvas id="activityChart" width="700" height="160"
+          style="width:100%;height:160px;display:block;"></canvas>
+</div>
+
+{% endblock %}

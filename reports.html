@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-title">📄 Investigation Reports</div>
+  <div class="breadcrumb">Dashboard › <span>Reports</span></div>
+</div>
+
+<!-- Generate action bar -->
+<div style="display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center;">
+  <button id="btnGenerateReport"
+          style="padding:0.6rem 1.25rem;background:linear-gradient(135deg,#0055cc,#00c8ff);
+                 border:none;border-radius:10px;color:#fff;font-size:0.84rem;font-weight:700;
+                 cursor:pointer;box-shadow:0 0 16px rgba(0,200,255,0.25);letter-spacing:0.04em;">
+    📄 Generate Full AI Report
+  </button>
+  <button onclick="window.print()"
+          style="padding:0.6rem 1.1rem;background:rgba(0,200,255,0.06);border:1px solid var(--border-subtle);
+                 border-radius:10px;color:var(--neon-blue);font-size:0.84rem;font-weight:600;cursor:pointer;">
+    🖨 Print Report
+  </button>
+  <div style="margin-left:auto;font-size:0.75rem;color:var(--text-muted);">
+    Case: <span class="text-blue">{{ featured.case_id if featured else 'FIR-2025-1024' }}</span>
+  </div>
+</div>
+
+<div class="two-col">
+
+  <!-- Report history -->
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">📁 Report Archive</div>
+    </div>
+
+    {% set demo_reports = [
+      ('AI Analysis',               '21 May 2025 · 10:45', 'InvestiAI v1.0', 'Insp. Arjun Singh'),
+      ('Full Investigation Report',  '21 May 2025 · 10:30', 'InvestiAI v1.0', 'Insp. Arjun Singh'),
+      ('Suspect Profile Analysis',   '20 May 2025 · 15:00', 'InvestiAI v1.0', 'SI Meera Nair'),
+      ('Evidence Chain Audit',       '20 May 2025 · 11:00', 'SecureChain v2', 'Admin'),
+      ('Linked Case Report',         '19 May 2025 · 14:30', 'InvestiAI v1.0', 'Insp. Arjun Singh'),
+    ] %}
+
+    {% if ai_reports %}
+      {% for report in ai_reports %}
+      <div style="padding:0.85rem 1rem;background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);
+                  border-radius:10px;margin-bottom:0.65rem;transition:all 0.2s;cursor:pointer;"
+           onmouseover="this.style.borderColor='rgba(0,200,255,0.25)'"
+           onmouseout="this.style.borderColor='var(--border-subtle)'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--text-primary);">{{ report.report_type }}</div>
+          <span class="audit-action-badge action-ai">AI</span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">
+          {{ report.generated_at[:16] if report.generated_at else '—' }} ·
+          {{ report.officer_name or 'System' }} · {{ report.model_version }}
+        </div>
+        <div style="margin-top:0.5rem;font-size:0.75rem;color:var(--text-secondary);
+                    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+          {{ report.content[:120] }}…
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      {% for rtype, ts, model, officer in demo_reports %}
+      <div style="padding:0.85rem 1rem;background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);
+                  border-radius:10px;margin-bottom:0.65rem;transition:all 0.2s;cursor:pointer;"
+           onmouseover="this.style.borderColor='rgba(0,200,255,0.25)'"
+           onmouseout="this.style.borderColor='var(--border-subtle)'">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--text-primary);">{{ rtype }}</div>
+          <span class="audit-action-badge action-ai">AI</span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text-muted);">{{ ts }} · {{ officer }} · {{ model }}</div>
+        <div style="margin-top:0.5rem;">
+          <span class="audit-action-badge action-login">✓ Verified</span>
+        </div>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Report preview / generation area -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+    <!-- Case summary card -->
+    <div class="glass-card p-md">
+      <div class="section-header">
+        <div class="section-title">📊 Case Summary</div>
+      </div>
+      {% if featured %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem;">
+        <div style="background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem;">
+          <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:0.25rem;">Case ID</div>
+          <div style="font-size:0.9rem;font-weight:700;color:var(--neon-blue);">{{ featured.case_id }}</div>
+        </div>
+        <div style="background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem;">
+          <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:0.25rem;">Status</div>
+          <div style="font-size:0.84rem;font-weight:600;color:var(--text-primary);">{{ featured.status }}</div>
+        </div>
+        <div style="background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem;">
+          <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:0.25rem;">Evidence</div>
+          <div style="font-size:0.84rem;font-weight:600;color:var(--neon-green);">24 Items</div>
+        </div>
+        <div style="background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);border-radius:8px;padding:0.65rem;">
+          <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:0.25rem;">Suspects</div>
+          <div style="font-size:0.84rem;font-weight:600;color:var(--neon-red);">3 Identified</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Report template options -->
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;
+                  color:var(--text-muted);margin-bottom:0.5rem;">Report Templates</div>
+      <div style="display:flex;flex-direction:column;gap:0.4rem;">
+        {% set templates = [
+          ('📋 Investigation Summary',     'Standard overview of case status and key findings'),
+          ('⚖ Court Submission Report',    'Formal report suitable for judicial proceedings'),
+          ('🔬 Forensic Evidence Report',  'Detailed analysis of all digital evidence'),
+          ('👤 Suspect Profile Report',    'Comprehensive suspect background and connections'),
+          ('🔗 Linked Cases Report',       'Analysis of case connections and patterns'),
+        ] %}
+        {% for name, desc in templates %}
+        <div style="display:flex;align-items:center;justify-content:space-between;
+                    padding:0.6rem 0.75rem;background:rgba(0,200,255,0.03);
+                    border:1px solid var(--border-subtle);border-radius:8px;cursor:pointer;
+                    transition:all 0.2s;"
+             onmouseover="this.style.background='rgba(0,200,255,0.07)';this.style.borderColor='rgba(0,200,255,0.2)'"
+             onmouseout="this.style.background='rgba(0,200,255,0.03)';this.style.borderColor='var(--border-subtle)'"
+             onclick="showNotification('Generating {{ name }}…', 'info')">
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-primary);">{{ name }}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);">{{ desc }}</div>
+          </div>
+          <span style="color:var(--neon-blue);font-size:0.8rem;">▶</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Report output area -->
+    <div class="glass-card p-md" id="reportOutput" style="display:none;"></div>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Linked Cases{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-title">🔗 Linked Cases</div>
+  <div class="breadcrumb">Dashboard › <span>Linked Cases</span></div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid" style="margin-bottom:1.25rem;">
+  <div class="stat-card blue">
+    <div class="stat-card-top"><div class="stat-icon">🔗</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="{{ linked|length or 2 }}">{{ linked|length or 2 }}</div>
+    <div class="stat-label">Linked Cases</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-card-top"><div class="stat-icon">📊</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="{{ candidates|length or 5 }}">{{ candidates|length or 5 }}</div>
+    <div class="stat-label">Candidates</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-card-top"><div class="stat-icon">🎯</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="87">87</div>
+    <div class="stat-label">Top Match %</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-card-top"><div class="stat-icon">🌐</div><div class="stat-glow"></div></div>
+    <div class="stat-number" data-target="3">3</div>
+    <div class="stat-label">States Involved</div>
+  </div>
+</div>
+
+<div class="two-col">
+
+  <!-- Confirmed links -->
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">✅ Confirmed Links</div>
+      {% if featured %}
+      <button onclick="autoLink()" class="btn-ai secondary" style="padding:0.4rem 0.75rem;font-size:0.72rem;" id="autoLinkBtn">
+        ⚡ Auto-Link
+      </button>
+      {% endif %}
+    </div>
+
+    {% set demo_linked = [
+      ('FIR-2025-0897', 87, 'Under Investigation', 'Phishing & Identity Theft', 'Delhi', 'Auto-linked: 87% similarity'),
+      ('FIR-2025-0762', 63, 'Closed',              'Online Banking Fraud',      'Mumbai','Linked: common suspect bank account'),
+    ] %}
+
+    {% if linked %}
+      {% for lc in linked %}
+        {% set other_fir    = lc.fir_2 if lc.case_id_1 == featured.id else lc.fir_1 %}
+        {% set other_status = lc.status_2 if lc.case_id_1 == featured.id else lc.status_1 %}
+        {% set other_title  = lc.title_2  if lc.case_id_1 == featured.id else lc.title_1 %}
+        {% set score_pct    = (lc.match_score * 100)|int %}
+        <div class="linked-case-card">
+          <div class="linked-match-score {{ 'score-high' if score_pct >= 75 else ('score-med' if score_pct >= 50 else 'score-low') }}">
+            {{ score_pct }}%
+          </div>
+          <div class="linked-case-info">
+            <div class="linked-case-id">{{ other_fir }}</div>
+            <div class="linked-case-meta">{{ other_title }}</div>
+            <div class="linked-case-meta">Status: {{ other_status }}</div>
+            <div class="linked-case-meta" style="color:var(--text-muted);font-size:0.65rem;">
+              {{ lc.link_reason or '' }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% for fir, score, status, crime, loc, reason in demo_linked %}
+      <div class="linked-case-card">
+        <div class="linked-match-score {{ 'score-high' if score >= 75 else 'score-med' }}">
+          {{ score }}%
+        </div>
+        <div class="linked-case-info">
+          <div class="linked-case-id">{{ fir }}</div>
+          <div class="linked-case-meta">{{ crime }}</div>
+          <div class="linked-case-meta">{{ loc }} · Status: <span class="text-blue">{{ status }}</span></div>
+          <div class="linked-case-meta" style="color:var(--text-muted);font-size:0.65rem;margin-top:2px;">{{ reason }}</div>
+        </div>
+        <a href="#" class="btn-ai secondary" style="padding:0.4rem 0.75rem;font-size:0.72rem;flex-shrink:0;">View</a>
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <a href="#" class="btn-add-link" onclick="openModal('linkCaseModal')">➕ Add Manual Link</a>
+  </div>
+
+  <!-- AI Candidate Matches -->
+  <div class="glass-card p-md">
+    <div class="section-header">
+      <div class="section-title">🤖 AI Candidate Matches</div>
+    </div>
+    <p style="font-size:0.76rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.5;">
+      Similarity scores computed using crime type, location, description overlap, and entity matching.
+    </p>
+
+    {% set demo_candidates = [
+      ('FIR-2025-1010', 72, 'Open',               'Ransomware Attack',    'Bengaluru',  'High'),
+      ('FIR-2025-0654', 58, 'Under Investigation', 'Wire Fraud',          'Hyderabad',  'Medium'),
+      ('FIR-2025-0543', 44, 'Closed',              'SIM Swap Fraud',      'Kolkata',    'Low'),
+      ('FIR-2025-0412', 38, 'Closed',              'E-commerce Fraud',    'Noida',      'Low'),
+    ] %}
+
+    {% if candidates %}
+      {% for c in candidates %}
+      {% set score_pct = (c.score * 100)|int %}
+      <div class="linked-case-card">
+        <div class="linked-match-score {{ 'score-high' if score_pct >= 75 else ('score-med' if score_pct >= 50 else 'score-low') }}">
+          {{ score_pct }}%
+        </div>
+        <div class="linked-case-info">
+          <div class="linked-case-id">{{ c.case_fir }}</div>
+          <div class="linked-case-meta">{{ c.crime_type }} · {{ c.location }}</div>
+          <div class="linked-case-meta">Status: {{ c.status }}</div>
+        </div>
+        <button onclick="confirmLink({{ c.case_db_id }})"
+                class="btn-ai primary" style="padding:0.4rem 0.75rem;font-size:0.7rem;flex-shrink:0;border:none;cursor:pointer;">
+          Link
+        </button>
+      </div>
+      {% endfor %}
+    {% else %}
+      {% for fir, score, status, crime, loc, risk in demo_candidates %}
+      <div class="linked-case-card">
+        <div class="linked-match-score {{ 'score-high' if score >= 75 else ('score-med' if score >= 50 else 'score-low') }}">
+          {{ score }}%
+        </div>
+        <div class="linked-case-info">
+          <div class="linked-case-id">{{ fir }}</div>
+          <div class="linked-case-meta">{{ crime }} · {{ loc }}</div>
+          <div class="linked-case-meta">Status: <span class="text-blue">{{ status }}</span></div>
+        </div>
+        <button class="btn-ai primary" style="padding:0.4rem 0.75rem;font-size:0.7rem;flex-shrink:0;border:none;cursor:pointer;"
+                onclick="showNotification('Link request submitted for {{ fir }}', 'success')">
+          Link
+        </button>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Knowledge graph for linked cases -->
+<div class="glass-card p-md" style="margin-top:1.25rem;">
+  <div class="section-header">
+    <div class="section-title">🕸 Case Relationship Graph</div>
+  </div>
+  <canvas id="knowledgeGraph"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:0.75rem;font-size:0.72rem;color:var(--text-muted);">
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#00c8ff;margin-right:4px;box-shadow:0 0 6px #00c8ff;"></span>Active Case</span>
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#a855f7;margin-right:4px;box-shadow:0 0 6px #a855f7;"></span>Linked Case</span>
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff4466;margin-right:4px;box-shadow:0 0 6px #ff4466;"></span>Suspect</span>
+    <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;margin-right:4px;box-shadow:0 0 6px #f59e0b;"></span>Evidence</span>
+  </div>
+</div>
+
+<!-- Manual link modal -->
+<div class="case-form-overlay" id="linkCaseModal">
+  <div class="case-form-modal" style="max-width:420px;">
+    <div class="modal-header">
+      <div class="modal-title">🔗 Link a Case</div>
+      <button class="modal-close" onclick="closeModal('linkCaseModal')">✕</button>
+    </div>
+    <div class="form-field" style="margin-bottom:1rem;">
+      <label style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);display:block;margin-bottom:0.45rem;">
+        FIR Number
+      </label>
+      <input type="text" id="linkFirInput" placeholder="e.g. FIR-2025-1010"
+             style="width:100%;background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);
+                    border-radius:8px;color:var(--text-primary);font-size:0.84rem;padding:0.65rem 0.9rem;outline:none;">
+    </div>
+    <div class="form-field" style="margin-bottom:1rem;">
+      <label style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);display:block;margin-bottom:0.45rem;">
+        Reason for Linking
+      </label>
+      <textarea id="linkReasonInput" rows="3"
+                style="width:100%;background:rgba(0,200,255,0.04);border:1px solid var(--border-subtle);
+                       border-radius:8px;color:var(--text-primary);font-size:0.84rem;padding:0.65rem 0.9rem;
+                       outline:none;resize:vertical;font-family:inherit;"
+                placeholder="Describe the connection between cases…"></textarea>
+    </div>
+    <button onclick="submitManualLink()" class="btn-submit" style="padding:0.7rem;">🔗 Confirm Link</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function autoLink() {
+  const btn = document.getElementById('autoLinkBtn');
+  if (!btn) return;
+  btn.disabled    = true;
+  btn.textContent = '⟳ Scanning…';
+  try {
+    const resp = await fetch('/api/cases/link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ case_db_id: {{ featured.id if featured else 'null' }} })
+    });
+    const data = await resp.json();
+    if (data.success) {
+      showNotification(`Auto-link complete. ${data.newly_linked.length} new connection(s) found.`, 'success');
+      setTimeout(() => location.reload(), 1500);
+    }
+  } catch(e) {
+    showNotification('Auto-link failed: ' + e.message, 'danger');
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = '⚡ Auto-Link';
+  }
+}
+
+function submitManualLink() {
+  const fir    = document.getElementById('linkFirInput').value.trim();
+  const reason = document.getElementById('linkReasonInput').value.trim();
+  if (!fir) { showNotification('Please enter a FIR number.', 'warning'); return; }
+  showNotification(`Manual link for ${fir} submitted for review.`, 'success');
+  closeModal('linkCaseModal');
+}
+</script>
+{% endblock %}

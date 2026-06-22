@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════════════
+   InvestiAI — Cases Page Styles
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Cases filter bar ────────────────────────────────────────── */
+.cases-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: rgba(0,200,255,0.04);
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  letter-spacing: 0.04em;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: rgba(0,200,255,0.12);
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+}
+
+.btn-new-case {
+  margin-left: auto;
+  padding: 0.55rem 1.1rem;
+  background: linear-gradient(135deg, #0055cc, #00c8ff);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all var(--transition);
+  box-shadow: 0 0 16px rgba(0,200,255,0.25);
+  text-decoration: none;
+}
+
+.btn-new-case:hover {
+  opacity: 0.9;
+  box-shadow: 0 0 24px rgba(0,200,255,0.4);
+  transform: translateY(-1px);
+}
+
+/* ── Cases grid ──────────────────────────────────────────────── */
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.case-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  transition: all var(--transition);
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+
+.case-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.case-card.high::before   { background: var(--neon-red); }
+.case-card.medium::before { background: var(--accent-gold); }
+.case-card.low::before    { background: var(--neon-green); }
+
+.case-card:hover {
+  border-color: rgba(0,200,255,0.22);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+.case-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.case-card-fir {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+}
+
+.case-card-body {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+  line-height: 1.5;
+}
+
+.case-card-body strong {
+  color: var(--text-secondary);
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 0.25rem;
+}
+
+.case-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.case-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ── New Case Form ────────────────────────────────────────────── */
+.case-form-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 10, 24, 0.85);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.case-form-overlay.open { display: flex; }
+
+.case-form-modal {
+  background: rgba(6, 18, 42, 0.98);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 0 60px rgba(0,200,255,0.12);
+  animation: modalSlideIn 0.3s ease both;
+}
+
+@keyframes modalSlideIn {
+  from { opacity: 0; transform: scale(0.96) translateY(-10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.modal-title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neon-blue);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255,68,102,0.1);
+  border: 1px solid rgba(255,68,102,0.2);
+  color: var(--neon-red);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all var(--transition);
+}
+
+.modal-close:hover {
+  background: rgba(255,68,102,0.2);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  background: rgba(0,200,255,0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  padding: 0.65rem 0.9rem;
+  outline: none;
+  font-family: var(--font-ui);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 0 2px rgba(0,200,255,0.1);
+}
+
+.form-field select option { background: #091527; }
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 0.8rem;
+  background: linear-gradient(135deg, #0055cc, #00c8ff);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 0 20px rgba(0,200,255,0.25);
+  letter-spacing: 0.06em;
+}
+
+.btn-submit:hover {
+  opacity: 0.9;
+  box-shadow: 0 0 30px rgba(0,200,255,0.4);
+}
+
+@media (max-width: 600px) {
+  .form-row { grid-template-columns: 1fr; }
+}
